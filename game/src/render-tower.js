@@ -335,6 +335,29 @@ function drawWater(ctx, phase, time) {
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + len, y); ctx.stroke();
   }
   ctx.globalAlpha = 1;
+  // Rose-window reflection column: broken panes of colour on the water.
+  for (let i = 0; i < 26; i++) {
+    const y = WATER_Y + 16 + i * 7.5;
+    const spread = 60 + i * 9;
+    const x = 640 + Math.sin(time * 1.4 + i * 2.3) * (14 + i * 1.6) - spread / 2;
+    ctx.strokeStyle = phase.glass[i % phase.glass.length];
+    ctx.globalAlpha = Math.max(0.05, 0.3 - i * 0.009);
+    ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + spread * (0.5 + (i % 3) * 0.22), y); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  // Arched-window reflections, left and right.
+  for (const wx of [205, 1078]) {
+    for (let i = 0; i < 12; i++) {
+      const y = WATER_Y + 14 + i * 12;
+      const wHalf = 44 - i * 2 + Math.sin(time * 1.8 + i * 1.9 + wx) * 8;
+      ctx.strokeStyle = phase.glass[(i + (wx > 640 ? 2 : 0)) % phase.glass.length];
+      ctx.globalAlpha = Math.max(0.04, 0.2 - i * 0.013);
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(wx - wHalf, y); ctx.lineTo(wx + wHalf, y); ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
   // Bell reflection.
   for (let i = 0; i < 16; i++) {
     const y = WATER_Y + 18 + i * 13;
@@ -449,11 +472,12 @@ export function drawBoatAndFisher(ctx, opts) {
   ctx.strokeStyle = 'rgba(30,18,8,0.7)'; ctx.lineWidth = 2; ctx.stroke();
   // Brass name plate.
   ctx.fillStyle = '#c9a24a';
-  roundRect(ctx, 58, 14, 92, 20, 5); ctx.fill();
+  roundRect(ctx, 34, 14, 140, 20, 5); ctx.fill();
+  ctx.strokeStyle = 'rgba(70,48,14,0.8)'; ctx.lineWidth = 1.6; ctx.stroke();
   ctx.fillStyle = '#3d2c0d';
-  ctx.font = '700 13px Georgia, serif';
+  ctx.font = '700 12.5px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText('VESPER', 104, 28.5);
+  ctx.fillText('DROWNED BELL', 104, 28.5);
 
   // Creel basket astern, caught fish tails sticking out of it.
   const creelX = -128; const creelY = -16;

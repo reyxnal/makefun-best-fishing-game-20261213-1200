@@ -7,13 +7,16 @@ shadow and the bobber, then fight the fish by reeling in the calm and easing
 off through its telegraphed surges. Lean the rod against its run; hold
 through a surge and the line snaps.
 
-Four bell phases (Dawn, Noon, Dusk, Midnight) change the light through the
-rose window and which species are feeding at each spot. Six species live in
-the tower: Bell Carp, Gear Eel, Stained-Glass Tetra, Choir Catfish,
-Pendulum Pike, and the rare Great Bell Carp. Sell the creel to the tower
-keeper in the log book, fill his daily order for a bonus, and spend coins on
-a longer rod, a faster reel and richer bait — each upgrade changes the cast
-or the fight for real.
+Every bell toll changes what rises: four bell phases (Dawn, Noon, Dusk,
+Midnight) change the light through the rose window and which fish are
+feeding at each spot. Fifteen fish live in the tower — twelve species from
+Chime Minnow to Rosewindow Angel, the rare Great Bell Carp, and three named
+legends the keeper knows by name: Old Verger of Bell Deep, Mother Gear of
+the Gear Pool, and the Sexton of the Nave Shallows. Every fish you land is
+painted into the tower almanac in the log book. Sell the creel to the tower
+keeper, fill his daily order for a bonus, and spend coins on a longer rod, a
+faster reel and richer bait — each upgrade changes the cast or the fight
+for real.
 
 ## Play
 

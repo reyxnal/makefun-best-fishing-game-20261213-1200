@@ -32,32 +32,32 @@ export const PHASES = [
 export const SPOTS = [
   {
     id: 'nave-shallows', name: 'Nave Shallows', x: 178, signY: 486,
-    depth: 'shallow steps', hint: 'Tetras & young carp',
+    depth: 'shallow steps', hint: 'Tetras & the Sexton',
     weights: [
-      { 'glass-tetra': 55, 'bell-carp': 30, 'gear-eel': 10, 'choir-catfish': 5 },
-      { 'glass-tetra': 35, 'bell-carp': 45, 'gear-eel': 12, 'pendulum-pike': 8 },
-      { 'glass-tetra': 25, 'bell-carp': 35, 'pendulum-pike': 25, 'gear-eel': 15 },
-      { 'glass-tetra': 15, 'choir-catfish': 45, 'bell-carp': 25, 'gear-eel': 15 },
+      { 'glass-tetra': 34, 'chime-minnow': 26, 'bell-carp': 18, 'verdigris-perch': 12, 'hourglass-goby': 7, 'gear-eel': 3 },
+      { 'bell-carp': 30, 'verdigris-perch': 22, 'glass-tetra': 20, 'chime-minnow': 14, 'rosewindow-angel': 8, 'pendulum-pike': 6 },
+      { 'bell-carp': 24, 'belfry-trout': 22, 'pendulum-pike': 20, 'glass-tetra': 14, 'verdigris-perch': 12, 'gear-eel': 8 },
+      { 'choir-catfish': 34, 'hourglass-goby': 20, 'bell-carp': 18, 'the-sexton': 4, 'gear-eel': 14, 'chime-minnow': 10 },
     ],
   },
   {
     id: 'bell-deep', name: 'Bell Deep', x: 905, signY: 486,
-    depth: 'under the drowned bell', hint: 'Carp, catfish, the Great One',
+    depth: 'under the drowned bell', hint: 'Carp, angels, Old Verger',
     weights: [
-      { 'bell-carp': 45, 'choir-catfish': 25, 'glass-tetra': 15, 'great-bell-carp': 3, 'pendulum-pike': 12 },
-      { 'bell-carp': 55, 'choir-catfish': 20, 'pendulum-pike': 15, 'great-bell-carp': 4, 'glass-tetra': 6 },
-      { 'bell-carp': 40, 'pendulum-pike': 30, 'choir-catfish': 20, 'great-bell-carp': 5, 'gear-eel': 5 },
-      { 'choir-catfish': 45, 'bell-carp': 25, 'great-bell-carp': 12, 'gear-eel': 18 },
+      { 'bell-carp': 34, 'choir-catfish': 18, 'rosewindow-angel': 16, 'glass-tetra': 12, 'belfry-trout': 12, 'great-bell-carp': 5, 'old-verger': 3 },
+      { 'bell-carp': 38, 'rosewindow-angel': 18, 'choir-catfish': 16, 'pendulum-pike': 12, 'great-bell-carp': 8, 'old-verger': 5, 'glass-tetra': 3 },
+      { 'bell-carp': 30, 'pendulum-pike': 24, 'belfry-trout': 18, 'choir-catfish': 14, 'great-bell-carp': 8, 'old-verger': 6 },
+      { 'choir-catfish': 36, 'bell-carp': 20, 'great-bell-carp': 16, 'old-verger': 12, 'gear-eel': 16 },
     ],
   },
   {
     id: 'gear-pool', name: 'Gear Pool', x: 1140, signY: 486,
-    depth: 'between the slow gears', hint: 'Eels & pike',
+    depth: 'between the slow gears', hint: 'Eels, pike, Mother Gear',
     weights: [
-      { 'gear-eel': 50, 'pendulum-pike': 20, 'glass-tetra': 20, 'bell-carp': 10 },
-      { 'gear-eel': 45, 'pendulum-pike': 30, 'bell-carp': 15, 'glass-tetra': 10 },
-      { 'pendulum-pike': 50, 'gear-eel': 35, 'bell-carp': 15 },
-      { 'gear-eel': 55, 'choir-catfish': 25, 'pendulum-pike': 20 },
+      { 'gear-eel': 34, 'mainspring-loach': 24, 'pendulum-pike': 16, 'glass-tetra': 14, 'verdigris-perch': 12 },
+      { 'gear-eel': 32, 'pendulum-pike': 26, 'mainspring-loach': 20, 'belfry-trout': 12, 'bell-carp': 10 },
+      { 'pendulum-pike': 38, 'gear-eel': 28, 'mainspring-loach': 18, 'belfry-trout': 16 },
+      { 'gear-eel': 36, 'mainspring-loach': 22, 'choir-catfish': 20, 'mother-gear': 8, 'pendulum-pike': 14 },
     ],
   },
 ];

@@ -42,6 +42,7 @@ const game = {
   dayEarned: 0,
   caughtToday: 0,
   totalCaught: 0,
+  almanac: [], // species ids landed at least once, for the tower almanac
   creel: [],
   gear: { rod: 0, reel: 0, bait: 0 },
   order: null,
@@ -87,6 +88,7 @@ function saveProgress() {
   try {
     localStorage.setItem('drowned-bell-fishery', JSON.stringify({
       coins: game.coins, gear: game.gear, day: game.day, totalCaught: game.totalCaught,
+      almanac: game.almanac,
     }));
   } catch { /* the game plays fine without storage */ }
 }
@@ -99,6 +101,7 @@ function loadProgress() {
     game.gear = { ...game.gear, ...saved.gear };
     game.day = saved.day ?? game.day;
     game.totalCaught = saved.totalCaught ?? 0;
+    game.almanac = Array.isArray(saved.almanac) ? saved.almanac : [];
   } catch { /* fresh start */ }
 }
 loadProgress();
@@ -202,7 +205,8 @@ function hookFish() {
   game.mode = 'fight';
   sfx.playHook();
   spawnSplash(game.bobber.x, WATER_Y + 4, species.size > 1);
-  say(species.rare ? `The ${species.name}! Ease off when it surges!`
+  say(species.legend ? `${species.name} — ${species.legend}! Ease off when he surges!`
+    : species.rare ? `The ${species.name}! Ease off when it surges!`
     : `${species.name} on! Reel in the calm, ease off the surge.`, 3.6);
 }
 
@@ -223,6 +227,7 @@ function finishFight() {
     game.creel.push(entry);
     game.totalCaught += 1;
     game.caughtToday += 1;
+    if (!game.almanac.includes(entry.speciesId)) game.almanac.push(entry.speciesId);
     game.phaseTime += 7; // a landed fish takes time; the bell keeps its hours
     game.mode = 'caught';
     sfx.playCatchChime(fight.species.rare);
@@ -772,7 +777,7 @@ function drawCaughtCard() {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#4c3319';
   ctx.font = '800 34px Georgia, serif';
-  ctx.fillText(species.rare ? 'The Great Bell Carp!' : 'Landed!', x + w / 2, y + 50);
+  ctx.fillText(species.legend ? `${species.name} landed!` : species.rare ? 'The Great Bell Carp!' : 'Landed!', x + w / 2, y + 50);
   drawFish(ctx, species, x + w / 2, y + 138, Math.min(300, 190 * species.size),
     { wag: Math.sin(game.time * 5) * 0.65, angle: Math.sin(game.time * 2.2) * 0.07 });
   ctx.font = '700 27px Georgia, serif';
@@ -928,15 +933,16 @@ function draw() {
     if (pos.airborne) {
       // Droplets sheeting off the leaping fish.
       ctx.save();
-      ctx.strokeStyle = 'rgba(215,245,248,0.75)';
+      ctx.strokeStyle = 'rgba(215,245,248,0.5)';
       ctx.lineWidth = 2.6;
       ctx.lineCap = 'round';
-      for (let i = 0; i < 12; i++) {
-        const dx = (i - 5.5) * length * 0.07;
-        const dy = Math.abs(i - 5.5) * 4;
+      for (let i = 0; i < 16; i++) {
+        const dx = (i - 7.5) * length * 0.055;
+        const dy = Math.abs(i - 7.5) * 3;
+        const fall = Math.max(24, (WATER_Y - pos.y) * (0.28 + (i % 4) * 0.13));
         ctx.beginPath();
-        ctx.moveTo(pos.x + dx, pos.y + length * 0.22 + dy);
-        ctx.lineTo(pos.x + dx - 5, pos.y + length * 0.22 + dy + 24 + (i % 3) * 9);
+        ctx.moveTo(pos.x + dx, pos.y + length * 0.2 + dy);
+        ctx.lineTo(pos.x + dx - 7, pos.y + length * 0.2 + dy + fall);
         ctx.stroke();
       }
       ctx.restore();
@@ -986,7 +992,7 @@ function draw() {
     game.logButtons = drawLogBook(ctx, {
       creel: game.creel, coins: game.coins, gear: game.gear, order: game.order,
       day: game.day, phaseName: phase().name, dayEarned: game.dayEarned,
-      totalCaught: game.totalCaught,
+      totalCaught: game.totalCaught, almanac: game.almanac,
     }, game.time);
   }
   drawHintAndMessage();
@@ -1008,7 +1014,7 @@ function applyPose(name) {
     game.coins = 47; game.dayEarned = 42; game.totalCaught = 9;
     seedCreel([['glass-tetra', 0.5, 11], ['bell-carp', 2.6, 14], ['choir-catfish', 3.8, 21]]);
     game.spotIndex = 1;
-    game.approaching = { species: speciesById('great-bell-carp'), progress: 1 };
+    game.approaching = { species: speciesById('old-verger'), progress: 1 };
     game.bobber = { x: 905, y: WATER_Y + 4 };
     hookFish();
     game.fight.distance = 0.88;
@@ -1017,7 +1023,9 @@ function applyPose(name) {
     game.fight.surgeState = 'surge';
     game.fight.surgeDir = 1;
     game.fight.leap = 0.38;
-    game.message = ''; game.messageTimer = 0;
+    game.almanac = ['glass-tetra', 'bell-carp', 'choir-catfish', 'chime-minnow',
+      'verdigris-perch', 'gear-eel', 'rosewindow-angel', 'belfry-trout'];
+    say('OLD VERGER — every toll changes what rises', 99);
     const pos = fightFishPosition(game.fight, BOAT_X, spot().x, WATER_Y, game.time);
     spawnSplash(pos.x, WATER_Y + 6, true);
     spawnRipple(pos.x, WATER_Y + 14, 170);
@@ -1053,6 +1061,9 @@ function applyPose(name) {
     ]);
     game.caughtToday = 4;
     game.order = { speciesId: 'bell-carp', count: 3, bonusEach: 8, filled: 1 };
+    game.almanac = ['bell-carp', 'glass-tetra', 'gear-eel', 'pendulum-pike',
+      'chime-minnow', 'verdigris-perch', 'hourglass-goby', 'belfry-trout',
+      'mainspring-loach', 'rosewindow-angel', 'choir-catfish', 'the-sexton'];
     game.mode = 'log';
     game.modeBeforeLog = 'spot';
   }
@@ -1066,7 +1077,7 @@ window.__bellFishery = {
     creelValue: game.creel.reduce((s, e) => s + catchSaleValue(e, game.order), 0),
     phase: phase().name, phaseIndex: game.phaseIndex, day: game.day,
     gear: { ...game.gear }, spot: spot().name, dayEarned: game.dayEarned,
-    totalCaught: game.totalCaught,
+    totalCaught: game.totalCaught, almanac: game.almanac.length,
     fight: game.fight ? {
       species: game.fight.species.name, tension: game.fight.tension,
       distance: game.fight.distance, stamina: game.fight.stamina,

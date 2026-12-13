@@ -3,7 +3,7 @@
 // and gear upgrades that change the cast and the fight for real.
 
 import { drawFish } from './render-fish.js';
-import { speciesById } from './species.js';
+import { SPECIES, speciesById } from './species.js';
 
 export const UPGRADES = [
   {
@@ -28,7 +28,8 @@ export const UPGRADES = [
 
 // The keeper's standing order for the day: a species he pays double for.
 export function keeperOrderForDay(day, rng) {
-  const wanted = ['bell-carp', 'glass-tetra', 'gear-eel', 'choir-catfish', 'pendulum-pike'];
+  const wanted = ['bell-carp', 'glass-tetra', 'gear-eel', 'choir-catfish', 'pendulum-pike',
+    'verdigris-perch', 'belfry-trout', 'mainspring-loach', 'rosewindow-angel'];
   const id = wanted[Math.floor(rng() * wanted.length) % wanted.length];
   return { speciesId: id, count: 2 + (day % 2), bonusEach: 8, filled: 0 };
 }
@@ -93,7 +94,8 @@ function drawUpgradeIcon(ctx, kind, x, y, level) {
 // Draws the open log book. Returns clickable button rectangles so the caller
 // can route mouse clicks: { sell, close, upgrades: [{id, rect, cost, maxed}] }
 export function drawLogBook(ctx, state, time) {
-  const { creel, coins, gear, order, day, phaseName, dayEarned, totalCaught } = state;
+  const { creel, coins, gear, order, day, phaseName, dayEarned, totalCaught,
+    almanac = [] } = state;
   ctx.save();
   ctx.fillStyle = 'rgba(5,14,20,0.62)';
   ctx.fillRect(0, 0, 1280, 800);
@@ -169,10 +171,10 @@ export function drawLogBook(ctx, state, time) {
   ctx.font = '700 21px Georgia, serif';
   ctx.fillText(
     creel.length ? `Creel: ${creel.length} fish worth ${creelValue} coins` : 'Creel: empty',
-    395, by + bh - 108);
+    395, by + bh - 168);
 
   // Sell button.
-  const sellRect = { x: 268, y: by + bh - 88, w: 254, h: 54 };
+  const sellRect = { x: 268, y: by + bh - 150, w: 254, h: 54 };
   ctx.fillStyle = creel.length ? '#2e7d4f' : '#9a8a68';
   roundRect(ctx, sellRect.x, sellRect.y, sellRect.w, sellRect.h, 13); ctx.fill();
   ctx.strokeStyle = 'rgba(20,40,24,0.7)'; ctx.lineWidth = 2.5; ctx.stroke();
@@ -207,7 +209,7 @@ export function drawLogBook(ctx, state, time) {
 
   const upgradeButtons = [];
   UPGRADES.forEach((upgrade, i) => {
-    const rowY = by + 292 + i * 112;
+    const rowY = by + 282 + i * 104;
     const level = gear[upgrade.id];
     const maxed = level >= upgrade.costs.length;
     const cost = maxed ? null : upgrade.costs[level];
@@ -244,6 +246,34 @@ export function drawLogBook(ctx, state, time) {
       ctx.fillText(`${cost} c`, rect.x + rect.w / 2, rect.y + 50);
     }
     upgradeButtons.push({ id: upgrade.id, rect, cost, maxed });
+  });
+
+  // Tower almanac strip: every one of the fifteen fish, painted in once
+  // landed, a pencil shadow until then. The three named legends sit last.
+  const stripY = by + bh - 66;
+  ctx.fillStyle = 'rgba(190,155,90,0.18)';
+  roundRect(ctx, bx + 30, stripY - 24, bw - 60, 58, 12); ctx.fill();
+  ctx.strokeStyle = 'rgba(122,90,48,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#4c3319';
+  ctx.font = '800 17px Georgia, serif';
+  ctx.fillText(`Tower almanac ${almanac.length}/${SPECIES.length}`, bx + 48, stripY + 12);
+  SPECIES.forEach((species, i) => {
+    const known = almanac.includes(species.id);
+    const fx = bx + 258 + i * 46;
+    drawFish(ctx, species, fx, stripY + 4, species.legend ? 44 : 34, {
+      alpha: known ? 1 : 0.16,
+      shadow: !known,
+      wag: known ? Math.sin(time * 2.6 + i * 1.3) * 0.5 : 0,
+    });
+    if (species.legend) {
+      ctx.beginPath(); ctx.arc(fx + 16, stripY - 14, 7, 0, Math.PI * 2);
+      ctx.fillStyle = known ? '#e8b83d' : 'rgba(150,125,80,0.4)'; ctx.fill();
+      ctx.fillStyle = '#7a5a10';
+      ctx.font = '800 10px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('★', fx + 16, stripY - 10.5);
+    }
   });
 
   // Close button.
