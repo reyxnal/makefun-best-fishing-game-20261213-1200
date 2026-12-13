@@ -38,6 +38,7 @@ const game = {
   day: 1,
   phaseIndex: 0,
   phaseTime: 0,
+  weather: 'clear', // 'clear' | 'rain' — rain leaks through the tower roof
   coins: 24,
   dayEarned: 0,
   caughtToday: 0,
@@ -79,6 +80,14 @@ game.order = keeperOrderForDay(game.day, rng);
 
 function phase() { return PHASES[game.phaseIndex]; }
 function spot() { return SPOTS[game.spotIndex]; }
+function raining() { return game.weather === 'rain'; }
+// Each toll rolls the roof weather: rain streaks through the leaks, bites
+// come quicker, and the rain-loving fish rise to the drips.
+function rollWeather() {
+  game.weather = rng() < 0.42 ? 'rain' : 'clear';
+  return game.weather;
+}
+rollWeather();
 function say(message, seconds = 3.2) {
   game.message = message;
   game.messageTimer = seconds;
@@ -115,8 +124,11 @@ function advancePhase() {
     return;
   }
   game.phaseIndex += 1;
+  rollWeather();
   sfx.playBellToll(game.phaseIndex === PHASES.length - 1);
-  say(`🔔 ${phase().name} — ${phase().note}`, 4.5);
+  say(raining()
+    ? `🔔 ${phase().name} — rain through the roof! Rain fish rise, bites come quick.`
+    : `🔔 ${phase().name} — ${phase().note}`, 4.5);
   spawnRipple(BOAT_X + 200, WATER_Y + 30, 130);
 }
 
@@ -129,6 +141,7 @@ function startNextDay() {
   game.day += 1;
   game.phaseIndex = 0;
   game.phaseTime = 0;
+  rollWeather();
   game.dayEarned = 0;
   game.caughtToday = 0;
   game.order = keeperOrderForDay(game.day, rng);
@@ -173,10 +186,10 @@ function releaseCast(power) {
 
 function landBobber() {
   game.mode = 'wait';
-  const species = pickSpecies(rng, spot(), game.phaseIndex, game.gear.bait);
+  const species = pickSpecies(rng, spot(), game.phaseIndex, game.gear.bait, raining());
   game.approaching = { species, progress: 0 };
   const patience = 3.4 + rng() * 4.2 - game.gear.bait * 0.55 - game.accuracy * 1.1;
-  game.waitTimer = Math.max(1.6, patience);
+  game.waitTimer = Math.max(1.1, patience * (raining() ? 0.6 : 1));
   game.nibbleTimer = 0.9 + rng() * 1.2;
   game.bobberDip = 0;
   sfx.playPlip();
@@ -508,7 +521,7 @@ function pill(x, y, w, h, fill) {
 function drawHud() {
   if (game.mode === 'menu' || game.mode === 'log') return;
   // Phase pill with a bell and the phase's progress.
-  pill(18, 16, 252, 46, 'rgba(9,28,38,0.78)');
+  pill(18, 16, raining() ? 348 : 252, 46, 'rgba(9,28,38,0.78)');
   ctx.fillStyle = '#ffd98a';
   ctx.beginPath();
   ctx.moveTo(38, 44);
@@ -520,11 +533,13 @@ function drawHud() {
   ctx.textAlign = 'left';
   ctx.font = '700 20px Georgia, serif';
   ctx.fillStyle = '#ffeec4';
-  ctx.fillText(`${phase().name} · Day ${game.day}`, 68, 40);
+  ctx.fillText(raining()
+    ? `${phase().name} · Day ${game.day} · 🌧 roof rain`
+    : `${phase().name} · Day ${game.day}`, 68, 40);
   ctx.fillStyle = 'rgba(255,238,196,0.25)';
-  ctx.fillRect(68, 48, 184, 5);
+  ctx.fillRect(68, 48, raining() ? 280 : 184, 5);
   ctx.fillStyle = '#ffd98a';
-  ctx.fillRect(68, 48, 184 * Math.min(1, game.phaseTime / PHASE_SECONDS), 5);
+  ctx.fillRect(68, 48, (raining() ? 280 : 184) * Math.min(1, game.phaseTime / PHASE_SECONDS), 5);
 
   // Purse, creel and the log button.
   pill(842, 16, 238, 46, 'rgba(9,28,38,0.78)');
@@ -563,7 +578,9 @@ function hintForMode() {
     case 'spot': return '1 · 2 · 3 or click a sign to choose a spot — Space to cast there · L for the log';
     case 'aim': return 'Hold Space or mouse to charge the cast, release to throw · A/D nudge the aim';
     case 'cast': return 'Away it goes…';
-    case 'wait': return 'Watch the shadow and the bobber. Do not strike at nibbles…';
+    case 'wait': return raining()
+      ? 'Rain on the roof — rain fish rise to the drips and bites come quick…'
+      : 'Watch the shadow and the bobber. Do not strike at nibbles…';
     case 'bite': return 'NOW! Space or click to strike!';
     case 'fight': return 'Hold to reel in the calm · release through a SURGE · lean A/D against its run';
     case 'caught': return 'Space to keep fishing · L to open the log';
@@ -746,7 +763,7 @@ function drawMenu() {
   ctx.shadowBlur = 10;
   ctx.font = 'italic 27px Georgia, serif';
   ctx.fillStyle = '#d9f0ee';
-  ctx.fillText('Fish the flooded clock tower. Mind the bell, read the surge, fill the log.', W / 2, 288);
+  ctx.fillText('Every toll changes what rises — and rain through the roof brings its own fish.', W / 2, 288);
   ctx.shadowBlur = 0;
   const pulse = 1 + Math.sin(game.time * 2.6) * 0.025;
   ctx.save();
@@ -839,9 +856,58 @@ function drawDayEnd() {
   ctx.restore();
 }
 
+// Roof rain: diagonal streaks through the nave, three leak streams pouring
+// from the vault, and drip ripples where they strike the flood.
+function drawRain() {
+  if (!raining()) return;
+  ctx.save();
+  ctx.fillStyle = 'rgba(18,34,52,0.16)';
+  ctx.fillRect(0, 0, W, WATER_Y);
+  ctx.strokeStyle = 'rgba(190,225,245,0.5)';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 150; i++) {
+    const seed = i * 197.3;
+    const x = ((seed * 7) % (W + 120)) - 60 + (game.time * 130 + seed) % 90;
+    const y = ((seed * 13 + game.time * 620) % (WATER_Y + 40)) - 20;
+    ctx.globalAlpha = 0.25 + (i % 4) * 0.13;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - 7, y + 26);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  for (const lx of [302, 648, 986]) {
+    const wob = Math.sin(game.time * 2.2 + lx) * 3;
+    const grad = ctx.createLinearGradient(lx, 0, lx, WATER_Y);
+    grad.addColorStop(0, 'rgba(190,225,245,0.05)');
+    grad.addColorStop(1, 'rgba(190,225,245,0.5)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(lx - 5 + wob, 0);
+    ctx.lineTo(lx + 5 + wob, 0);
+    ctx.lineTo(lx + 13, WATER_Y + 4);
+    ctx.lineTo(lx - 13, WATER_Y + 4);
+    ctx.closePath(); ctx.fill();
+    for (let r = 0; r < 3; r++) {
+      const rr = ((game.time * 46 + r * 34 + lx) % 102) + 8;
+      drawRipple(ctx, lx, WATER_Y + 10, rr, 0.5 * (1 - rr / 110));
+    }
+    ctx.fillStyle = 'rgba(228,250,252,0.85)';
+    for (let d = 0; d < 7; d++) {
+      const dy = ((game.time * 300 + d * 83 + lx) % 60);
+      ctx.beginPath();
+      ctx.arc(lx + Math.sin(d * 2.4 + lx) * 15, WATER_Y - dy * 0.55, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
 function draw() {
   drawTowerScene(ctx, phase(), game.time);
   drawAmbientShadows();
+  drawRain();
 
   if (['spot', 'aim', 'menu'].includes(game.mode)) {
     SPOTS.forEach((s, i) => {
@@ -908,6 +974,14 @@ function draw() {
       shadow: true, alpha: pos.airborne ? 0.3 : 0.45,
       wag: Math.sin(game.time * 6) * 0.8,
     });
+    if (pos.airborne) {
+      // The leap mirrored in the flood, broken by the surface.
+      drawFish(ctx, fight.species, pos.x + Math.sin(game.time * 3) * 6,
+        WATER_Y + (WATER_Y - pos.y) * 0.34, length * 0.72, {
+          angle: -pos.angle, faceLeft: true, flip: true, alpha: 0.13,
+          wag: Math.sin(game.time * 9) * 0.8,
+        });
+    }
     if (fight.surgeState === 'telegraph' || fight.surgeState === 'surge') {
       ctx.save();
       ctx.fillStyle = fight.surgeState === 'surge' ? '#ff8a5c' : '#ffd98a';
@@ -1010,6 +1084,7 @@ function seedCreel(entries) {
 function applyPose(name) {
   game.time = 2.35;
   if (name === 'cover') {
+    game.weather = 'clear';
     game.phaseIndex = 1; // Noon Bell: brightest glass behind the leap
     game.coins = 47; game.dayEarned = 42; game.totalCaught = 9;
     seedCreel([['glass-tetra', 0.5, 11], ['bell-carp', 2.6, 14], ['choir-catfish', 3.8, 21]]);
@@ -1031,6 +1106,7 @@ function applyPose(name) {
     spawnRipple(pos.x, WATER_Y + 14, 170);
     for (let i = 0; i < 13; i++) updateEffects(1 / 60);
   } else if (name === 'spots') {
+    game.weather = 'rain';
     game.phaseIndex = 0;
     game.coins = 24; game.dayEarned = 0; game.totalCaught = 1;
     seedCreel([['glass-tetra', 0.4, 9]]);
@@ -1038,32 +1114,35 @@ function applyPose(name) {
     game.spotIndex = 1;
     game.mode = 'spot';
   } else if (name === 'bite') {
-    game.phaseIndex = 2; // Dusk Bell
+    game.weather = 'rain';
+    game.phaseIndex = 2; // Dusk Bell, rain through the roof
     game.coins = 38; game.dayEarned = 26; game.totalCaught = 6;
     seedCreel([['bell-carp', 2.2, 13], ['gear-eel', 1.7, 17]]);
     game.spotIndex = 1;
     game.bobber = { x: 826, y: WATER_Y + 4 };
-    game.approaching = { species: speciesById('choir-catfish'), progress: 0.96 };
+    game.approaching = { species: speciesById('vesper-ray'), progress: 0.96 };
     game.mode = 'bite';
     game.biteTimer = 0.9;
     game.bobberDip = 1;
     spawnSplash(game.bobber.x, WATER_Y + 2, false);
     spawnRipple(game.bobber.x, WATER_Y + 10, 96);
     for (let i = 0; i < 10; i++) updateEffects(1 / 60);
-    say('The bobber plunges — strike!', 99);
+    say('Rain on the roof — a Vesper Ray takes the bait. Strike!', 99);
   } else if (name === 'log') {
     game.phaseIndex = 2;
     game.coins = 86; game.dayEarned = 58; game.totalCaught = 14; game.day = 2;
     game.gear = { rod: 1, reel: 1, bait: 0 };
     seedCreel([
       ['bell-carp', 2.9, 15], ['glass-tetra', 0.6, 13],
-      ['gear-eel', 2.1, 19], ['pendulum-pike', 3.4, 24],
+      ['vesper-ray', 5.6, 31], ['reliquary-koi', 3.1, 34],
     ]);
     game.caughtToday = 4;
     game.order = { speciesId: 'bell-carp', count: 3, bonusEach: 8, filled: 1 };
     game.almanac = ['bell-carp', 'glass-tetra', 'gear-eel', 'pendulum-pike',
       'chime-minnow', 'verdigris-perch', 'hourglass-goby', 'belfry-trout',
-      'mainspring-loach', 'rosewindow-angel', 'choir-catfish', 'the-sexton'];
+      'mainspring-loach', 'rosewindow-angel', 'choir-catfish', 'candlefish',
+      'vesper-ray', 'cloister-sole', 'chapter-discus', 'psalter-fan',
+      'reliquary-koi', 'sundial-sunfish', 'the-sexton'];
     game.mode = 'log';
     game.modeBeforeLog = 'spot';
   }
@@ -1076,8 +1155,10 @@ window.__bellFishery = {
     mode: game.mode, coins: game.coins, creel: game.creel.length,
     creelValue: game.creel.reduce((s, e) => s + catchSaleValue(e, game.order), 0),
     phase: phase().name, phaseIndex: game.phaseIndex, day: game.day,
+    weather: game.weather, waitTimer: game.waitTimer,
     gear: { ...game.gear }, spot: spot().name, dayEarned: game.dayEarned,
     totalCaught: game.totalCaught, almanac: game.almanac.length,
+    speciesCount: SPECIES.length,
     fight: game.fight ? {
       species: game.fight.species.name, tension: game.fight.tension,
       distance: game.fight.distance, stamina: game.fight.stamina,
@@ -1098,6 +1179,7 @@ window.__bellFishery = {
     if (game.approaching) game.approaching.species = speciesById(id);
   },
   speciesIds: SPECIES.map((s) => s.id),
+  forceWeather: (w) => { game.weather = w; },
   ringBell: () => advancePhase(),
 };
 

@@ -1,7 +1,8 @@
-// The fifteen fish that live in the flooded clock tower: twelve species plus
-// three named legends the keeper knows by name. Each has its own silhouette,
-// colours, strength and surge habit, so a shadow under the water and a fish
-// on the line can be read at a glance. Every bell toll changes what rises.
+// The twenty-four fish that live in the flooded clock tower: twenty-one
+// species plus three named legends the keeper knows by name. Each has its
+// own silhouette, colours, strength and surge habit, so a shadow under the
+// water and a fish on the line can be read at a glance. Every bell toll
+// changes what rises, and rain through the leaking roof brings its own fish up.
 
 export const SPECIES = [
   {
@@ -77,6 +78,66 @@ export const SPECIES = [
     blurb: 'The tower bell made flesh. The keeper pays a fortune for one.',
     rare: true,
   },
+  {
+    id: 'candlefish', name: 'Candlefish', shape: 'needle',
+    body: '#f2d492', belly: '#fff6d8', fin: '#e4572e', accent: '#8a5a17',
+    size: 0.8, strength: 0.38, surge: 0.6, value: [9, 17], weight: [0.3, 1.1],
+    blurb: 'A taper of a fish, flame fin lit. Rises when rain drips through the roof.',
+    rainLover: true,
+  },
+  {
+    id: 'vesper-ray', name: 'Vesper Ray', shape: 'ray',
+    body: '#4a5a8a', belly: '#c9d4f2', fin: '#2e3a5e', accent: '#ffd98a',
+    size: 1.3, strength: 0.85, surge: 0.55, value: [20, 38], weight: [3.0, 8.0],
+    blurb: 'Wings like a folded psalter. Glides up to drink the roof rain.',
+    rainLover: true,
+  },
+  {
+    id: 'cloister-sole', name: 'Cloister Sole', shape: 'sole',
+    body: '#9a7a52', belly: '#e8d8b8', fin: '#6e5436', accent: '#4c3319',
+    size: 0.85, strength: 0.42, surge: 0.3, value: [10, 19], weight: [0.6, 2.0],
+    blurb: 'Flat as a flagstone, both eyes heavenward. Waits under the drips.',
+    rainLover: true,
+  },
+  {
+    id: 'curate-seahorse', name: 'Curate Seahorse', shape: 'seahorse',
+    body: '#e8a13d', belly: '#ffe2a8', fin: '#c96a2e', accent: '#7a4510',
+    size: 0.55, strength: 0.3, surge: 0.35, value: [18, 34], weight: [0.1, 0.5],
+    blurb: 'Upright, curled, patient. The keeper keeps one in a jar of bell water.',
+    rainLover: true,
+  },
+  {
+    id: 'chapter-discus', name: 'Chapter Discus', shape: 'disc',
+    body: '#3ec1a8', belly: '#d8f6ec', fin: '#1f7a66', accent: '#e4572e',
+    size: 0.75, strength: 0.4, surge: 0.45, value: [14, 26], weight: [0.4, 1.4],
+    blurb: 'A round chapter seal with stripes. Turns broadside to the glass light.',
+  },
+  {
+    id: 'abbot-sturgeon', name: 'Abbot Sturgeon', shape: 'sturgeon',
+    body: '#5e6b74', belly: '#d8e2e6', fin: '#39434e', accent: '#c9a24a',
+    size: 1.45, strength: 1.05, surge: 0.7, value: [30, 55], weight: [5.0, 12.0],
+    blurb: 'Armoured in brass plates, barbels like a beard. Older than the stairs.',
+    rare: true,
+  },
+  {
+    id: 'psalter-fan', name: 'Psalter Fan', shape: 'fan',
+    body: '#f2e3c0', belly: '#fffaf0', fin: '#e88ab0', accent: '#b85a82',
+    size: 0.7, strength: 0.34, surge: 0.4, value: [12, 22], weight: [0.3, 1.0],
+    blurb: 'Tail like a choir fan, opening and closing with the hours.',
+  },
+  {
+    id: 'reliquary-koi', name: 'Reliquary Koi', shape: 'koi',
+    body: '#f6f0e2', belly: '#ffffff', fin: '#e4572e', accent: '#c93a22',
+    size: 1.05, strength: 0.6, surge: 0.5, value: [22, 42], weight: [1.5, 4.5],
+    blurb: 'White and vermilion, fins like altar cloth. Surfaces for the rain.',
+    rainLover: true,
+  },
+  {
+    id: 'sundial-sunfish', name: 'Sundial Sunfish', shape: 'sun',
+    body: '#e8b83d', belly: '#ffeec4', fin: '#c9862e', accent: '#8a5a17',
+    size: 0.9, strength: 0.5, surge: 0.42, value: [15, 28], weight: [0.8, 2.6],
+    blurb: 'Round as the rose window at noon, ray fins for the hours.',
+  },
   // The three named legends: one haunts each spot, and the keeper pays a
   // named price for a named fish. Landing one fills its almanac portrait.
   {
@@ -110,7 +171,7 @@ export function speciesById(id) {
 
 // Pick which species takes the bait. Spot and bell-phase both matter: the
 // weights below are the whole reason to move the boat and wait for a toll.
-export function pickSpecies(rng, spot, phaseIndex, baitLevel) {
+export function pickSpecies(rng, spot, phaseIndex, baitLevel, raining = false) {
   const table = spot.weights[phaseIndex] || spot.weights[0];
   let total = 0;
   const entries = Object.entries(table).map(([id, w]) => {
@@ -119,6 +180,8 @@ export function pickSpecies(rng, spot, phaseIndex, baitLevel) {
     if (species.legend) weight *= 1 + baitLevel * 1.4;
     else if (species.rare) weight *= 1 + baitLevel * 0.9;
     if (id === 'glass-tetra' || id === 'rosewindow-angel') weight *= 1 + baitLevel * 0.35;
+    // Roof rain: the rain-lovers rise to the drips, everything else sulks deep.
+    if (raining) weight *= species.rainLover ? 2.3 : 0.8;
     total += weight;
     return [id, weight];
   });

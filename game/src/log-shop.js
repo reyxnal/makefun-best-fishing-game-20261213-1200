@@ -29,7 +29,8 @@ export const UPGRADES = [
 // The keeper's standing order for the day: a species he pays double for.
 export function keeperOrderForDay(day, rng) {
   const wanted = ['bell-carp', 'glass-tetra', 'gear-eel', 'choir-catfish', 'pendulum-pike',
-    'verdigris-perch', 'belfry-trout', 'mainspring-loach', 'rosewindow-angel'];
+    'verdigris-perch', 'belfry-trout', 'mainspring-loach', 'rosewindow-angel',
+    'candlefish', 'chapter-discus', 'reliquary-koi', 'sundial-sunfish', 'psalter-fan'];
   const id = wanted[Math.floor(rng() * wanted.length) % wanted.length];
   return { speciesId: id, count: 2 + (day % 2), bonusEach: 8, filled: 0 };
 }
@@ -100,7 +101,7 @@ export function drawLogBook(ctx, state, time) {
   ctx.fillStyle = 'rgba(5,14,20,0.62)';
   ctx.fillRect(0, 0, 1280, 800);
 
-  const bx = 150; const by = 74; const bw = 980; const bh = 652;
+  const bx = 150; const by = 46; const bw = 980; const bh = 692;
   // Cover boards and page.
   ctx.fillStyle = '#4c3319';
   roundRect(ctx, bx - 14, by - 12, bw + 28, bh + 24, 20); ctx.fill();
@@ -136,12 +137,14 @@ export function drawLogBook(ctx, state, time) {
       { alpha: 0.16, wag: Math.sin(time * 1.4) * 0.4 });
   } else {
     creel.forEach((entry, i) => {
-      const rowY = by + 136 + i * 72;
+      const rowY = by + 130 + i * 64;
       if (i % 2 === 0) {
         ctx.fillStyle = 'rgba(190,155,90,0.16)';
         roundRect(ctx, listX, rowY - 34, listW, 68, 10); ctx.fill();
       }
-      drawFish(ctx, speciesById(entry.speciesId), listX + 72, rowY, 96,
+      const entrySpecies = speciesById(entry.speciesId);
+      drawFish(ctx, entrySpecies, listX + 78, rowY,
+        entrySpecies.shape === 'ray' ? 76 : 96,
         { wag: Math.sin(time * 2.4 + i * 1.7) * 0.45 });
       ctx.textAlign = 'left';
       ctx.fillStyle = '#3d2c0d';
@@ -171,10 +174,10 @@ export function drawLogBook(ctx, state, time) {
   ctx.font = '700 21px Georgia, serif';
   ctx.fillText(
     creel.length ? `Creel: ${creel.length} fish worth ${creelValue} coins` : 'Creel: empty',
-    395, by + bh - 168);
+    395, by + bh - 232);
 
   // Sell button.
-  const sellRect = { x: 268, y: by + bh - 150, w: 254, h: 54 };
+  const sellRect = { x: 268, y: by + bh - 216, w: 254, h: 52 };
   ctx.fillStyle = creel.length ? '#2e7d4f' : '#9a8a68';
   roundRect(ctx, sellRect.x, sellRect.y, sellRect.w, sellRect.h, 13); ctx.fill();
   ctx.strokeStyle = 'rgba(20,40,24,0.7)'; ctx.lineWidth = 2.5; ctx.stroke();
@@ -209,13 +212,13 @@ export function drawLogBook(ctx, state, time) {
 
   const upgradeButtons = [];
   UPGRADES.forEach((upgrade, i) => {
-    const rowY = by + 282 + i * 104;
+    const rowY = by + 292 + i * 90;
     const level = gear[upgrade.id];
     const maxed = level >= upgrade.costs.length;
     const cost = maxed ? null : upgrade.costs[level];
     const affordable = !maxed && coins >= cost;
     ctx.fillStyle = 'rgba(190,155,90,0.16)';
-    roundRect(ctx, 676, rowY - 46, 418, 104, 12); ctx.fill();
+    roundRect(ctx, 676, rowY - 44, 418, 90, 12); ctx.fill();
     ctx.strokeStyle = 'rgba(122,90,48,0.4)'; ctx.lineWidth = 2; ctx.stroke();
     drawUpgradeIcon(ctx, upgrade.icon, 724, rowY + 4, level);
     ctx.textAlign = 'left';
@@ -248,31 +251,33 @@ export function drawLogBook(ctx, state, time) {
     upgradeButtons.push({ id: upgrade.id, rect, cost, maxed });
   });
 
-  // Tower almanac strip: every one of the fifteen fish, painted in once
-  // landed, a pencil shadow until then. The three named legends sit last.
-  const stripY = by + bh - 66;
+  // Tower almanac: all twenty-four fish in two painted rows of twelve,
+  // coloured in once landed, a pencil shadow until then. Legends starred.
+  const stripTop = by + bh - 146;
   ctx.fillStyle = 'rgba(190,155,90,0.18)';
-  roundRect(ctx, bx + 30, stripY - 24, bw - 60, 58, 12); ctx.fill();
+  roundRect(ctx, bx + 30, stripTop, bw - 60, 132, 12); ctx.fill();
   ctx.strokeStyle = 'rgba(122,90,48,0.45)'; ctx.lineWidth = 2; ctx.stroke();
   ctx.textAlign = 'left';
   ctx.fillStyle = '#4c3319';
-  ctx.font = '800 17px Georgia, serif';
-  ctx.fillText(`Tower almanac ${almanac.length}/${SPECIES.length}`, bx + 48, stripY + 12);
+  ctx.font = '800 18px Georgia, serif';
+  ctx.fillText(`Tower almanac — ${almanac.length} of ${SPECIES.length} tower fish painted in`,
+    bx + 48, stripTop + 26);
   SPECIES.forEach((species, i) => {
     const known = almanac.includes(species.id);
-    const fx = bx + 258 + i * 46;
-    drawFish(ctx, species, fx, stripY + 4, species.legend ? 44 : 34, {
+    const fx = bx + 78 + (i % 12) * 76;
+    const fy = stripTop + 58 + Math.floor(i / 12) * 52;
+    drawFish(ctx, species, fx, fy, species.legend ? 58 : 50, {
       alpha: known ? 1 : 0.16,
       shadow: !known,
       wag: known ? Math.sin(time * 2.6 + i * 1.3) * 0.5 : 0,
     });
     if (species.legend) {
-      ctx.beginPath(); ctx.arc(fx + 16, stripY - 14, 7, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(fx + 26, fy - 20, 8, 0, Math.PI * 2);
       ctx.fillStyle = known ? '#e8b83d' : 'rgba(150,125,80,0.4)'; ctx.fill();
       ctx.fillStyle = '#7a5a10';
-      ctx.font = '800 10px Georgia, serif';
+      ctx.font = '800 11px Georgia, serif';
       ctx.textAlign = 'center';
-      ctx.fillText('★', fx + 16, stripY - 10.5);
+      ctx.fillText('★', fx + 26, fy - 16);
     }
   });
 

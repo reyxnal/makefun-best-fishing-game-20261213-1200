@@ -1,5 +1,6 @@
 // Three fishing spots inside one flooded tower, and the four bell phases
 // that change the light through the rose window and which fish are feeding.
+// Every spot-by-phase table sums to 100 across the twenty-four tower fish.
 
 export const PHASES = [
   {
@@ -34,30 +35,30 @@ export const SPOTS = [
     id: 'nave-shallows', name: 'Nave Shallows', x: 178, signY: 486,
     depth: 'shallow steps', hint: 'Tetras & the Sexton',
     weights: [
-      { 'glass-tetra': 34, 'chime-minnow': 26, 'bell-carp': 18, 'verdigris-perch': 12, 'hourglass-goby': 7, 'gear-eel': 3 },
-      { 'bell-carp': 30, 'verdigris-perch': 22, 'glass-tetra': 20, 'chime-minnow': 14, 'rosewindow-angel': 8, 'pendulum-pike': 6 },
-      { 'bell-carp': 24, 'belfry-trout': 22, 'pendulum-pike': 20, 'glass-tetra': 14, 'verdigris-perch': 12, 'gear-eel': 8 },
-      { 'choir-catfish': 34, 'hourglass-goby': 20, 'bell-carp': 18, 'the-sexton': 4, 'gear-eel': 14, 'chime-minnow': 10 },
+      { 'glass-tetra': 30, 'chime-minnow': 20, 'bell-carp': 14, 'verdigris-perch': 10, 'candlefish': 12, 'chapter-discus': 7, 'cloister-sole': 7 },
+      { 'bell-carp': 26, 'verdigris-perch': 18, 'glass-tetra': 16, 'chime-minnow': 10, 'rosewindow-angel': 7, 'pendulum-pike': 5, 'chapter-discus': 10, 'sundial-sunfish': 8 },
+      { 'bell-carp': 20, 'belfry-trout': 18, 'pendulum-pike': 16, 'glass-tetra': 10, 'verdigris-perch': 10, 'candlefish': 10, 'vesper-ray': 8, 'reliquary-koi': 8 },
+      { 'choir-catfish': 28, 'hourglass-goby': 16, 'bell-carp': 14, 'the-sexton': 4, 'gear-eel': 10, 'chime-minnow': 8, 'vesper-ray': 12, 'curate-seahorse': 8 },
     ],
   },
   {
     id: 'bell-deep', name: 'Bell Deep', x: 905, signY: 486,
     depth: 'under the drowned bell', hint: 'Carp, angels, Old Verger',
     weights: [
-      { 'bell-carp': 34, 'choir-catfish': 18, 'rosewindow-angel': 16, 'glass-tetra': 12, 'belfry-trout': 12, 'great-bell-carp': 5, 'old-verger': 3 },
-      { 'bell-carp': 38, 'rosewindow-angel': 18, 'choir-catfish': 16, 'pendulum-pike': 12, 'great-bell-carp': 8, 'old-verger': 5, 'glass-tetra': 3 },
-      { 'bell-carp': 30, 'pendulum-pike': 24, 'belfry-trout': 18, 'choir-catfish': 14, 'great-bell-carp': 8, 'old-verger': 6 },
-      { 'choir-catfish': 36, 'bell-carp': 20, 'great-bell-carp': 16, 'old-verger': 12, 'gear-eel': 16 },
+      { 'bell-carp': 28, 'choir-catfish': 14, 'rosewindow-angel': 14, 'glass-tetra': 10, 'belfry-trout': 10, 'great-bell-carp': 4, 'old-verger': 2, 'chapter-discus': 10, 'reliquary-koi': 8 },
+      { 'bell-carp': 32, 'rosewindow-angel': 16, 'choir-catfish': 14, 'pendulum-pike': 10, 'great-bell-carp': 7, 'old-verger': 4, 'glass-tetra': 3, 'sundial-sunfish': 8, 'chapter-discus': 6 },
+      { 'bell-carp': 24, 'pendulum-pike': 20, 'belfry-trout': 16, 'choir-catfish': 12, 'great-bell-carp': 7, 'old-verger': 5, 'vesper-ray': 10, 'candlefish': 6 },
+      { 'choir-catfish': 30, 'bell-carp': 16, 'great-bell-carp': 14, 'old-verger': 10, 'gear-eel': 12, 'vesper-ray': 10, 'abbot-sturgeon': 8 },
     ],
   },
   {
     id: 'gear-pool', name: 'Gear Pool', x: 1140, signY: 486,
     depth: 'between the slow gears', hint: 'Eels, pike, Mother Gear',
     weights: [
-      { 'gear-eel': 34, 'mainspring-loach': 24, 'pendulum-pike': 16, 'glass-tetra': 14, 'verdigris-perch': 12 },
-      { 'gear-eel': 32, 'pendulum-pike': 26, 'mainspring-loach': 20, 'belfry-trout': 12, 'bell-carp': 10 },
-      { 'pendulum-pike': 38, 'gear-eel': 28, 'mainspring-loach': 18, 'belfry-trout': 16 },
-      { 'gear-eel': 36, 'mainspring-loach': 22, 'choir-catfish': 20, 'mother-gear': 8, 'pendulum-pike': 14 },
+      { 'gear-eel': 28, 'mainspring-loach': 20, 'pendulum-pike': 14, 'glass-tetra': 12, 'verdigris-perch': 10, 'candlefish': 9, 'cloister-sole': 7 },
+      { 'gear-eel': 26, 'pendulum-pike': 22, 'mainspring-loach': 16, 'belfry-trout': 10, 'bell-carp': 8, 'sundial-sunfish': 10, 'psalter-fan': 8 },
+      { 'pendulum-pike': 32, 'gear-eel': 24, 'mainspring-loach': 14, 'belfry-trout': 12, 'vesper-ray': 10, 'candlefish': 8 },
+      { 'gear-eel': 30, 'mainspring-loach': 18, 'choir-catfish': 16, 'mother-gear': 7, 'pendulum-pike': 12, 'curate-seahorse': 9, 'abbot-sturgeon': 8 },
     ],
   },
 ];

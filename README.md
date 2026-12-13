@@ -9,11 +9,14 @@ through a surge and the line snaps.
 
 Every bell toll changes what rises: four bell phases (Dawn, Noon, Dusk,
 Midnight) change the light through the rose window and which fish are
-feeding at each spot. Fifteen fish live in the tower — twelve species from
-Chime Minnow to Rosewindow Angel, the rare Great Bell Carp, and three named
-legends the keeper knows by name: Old Verger of Bell Deep, Mother Gear of
-the Gear Pool, and the Sexton of the Nave Shallows. Every fish you land is
-painted into the tower almanac in the log book. Sell the creel to the tower
+feeding at each spot, and each toll rolls the roof weather: when rain leaks
+through the vault, bites come quicker and the rain-loving fish — Candlefish,
+Vesper Ray, Cloister Sole, Curate Seahorse, Reliquary Koi — rise to the
+drips. Twenty-four fish live in the tower — twenty-one species from Chime
+Minnow to Abbot Sturgeon, the rare Great Bell Carp, and three named legends
+the keeper knows by name: Old Verger of Bell Deep, Mother Gear of the Gear
+Pool, and the Sexton of the Nave Shallows. Every fish you land is painted
+into the two-row tower almanac in the log book. Sell the creel to the tower
 keeper, fill his daily order for a bonus, and spend coins on a longer rod, a
 faster reel and richer bait — each upgrade changes the cast or the fight
 for real.
