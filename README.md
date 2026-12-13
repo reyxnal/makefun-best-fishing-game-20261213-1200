@@ -1,5 +1,7 @@
 # The Drowned Bell Fishery
 
+![make.fun](https://make.fun/badge/best-fishing-game-20261213-1200.svg)
+
 Fishing from a small boat inside a flooded clock tower. Pick one of three
 spots — the Nave Shallows, the Bell Deep under the drowned bell, or the Gear
 Pool between the slow gears — charge a cast, read the bite from the fish's
